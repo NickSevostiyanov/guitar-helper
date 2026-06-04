@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guitar Helper — Nick's Guitar</title>
+<style>
+/* ─────────────────────────────────────────────────────────────
+   CSS VARIABLES — injected by applyTheme() on style change
+   ───────────────────────────────────────────────────────────── */
+:root {
+  --body-bg:#f0ebe0; --header-bg:linear-gradient(180deg,#1e0c02,#2c1204,#3d1a08);
+  --header-text:#e8dfc0; --header-sub:#c8a876; --binding:#e0d4a8;
+  --neck-bg:linear-gradient(to bottom,#1e0c02,#2c1204,#3a1806,#2c1204);
+  --nut-bg:linear-gradient(to right,#e8dfc0,#f5f0dc,#ddd0a8);
+  --nut-border:#c4a870; --nut-w:8px;
+  --fw-lo:#807060; --fw-mid:#b0a080; --fw-hi:#d8d0b0;
+  --inlay-col:#e0d4a8; --panel-bg:#faf5ec; --panel-border:#d4b896;
+  --accent:#8b6914; --text:#2a1800; --chip-bg:#f0e4cc;
+  --chip-border:#c4a070; --chip-text:#5a3010;
+  --tag-bg:#2c1204; --tag-text:#e8dfc0; --match-hover:#f5edda;
+  --font-body:'Palatino Linotype','Book Antiqua',Georgia,serif;
+  --font-head:'Palatino Linotype','Book Antiqua',Georgia,serif;
+}
+/* ── Reset & base ─────────────────────────────────────────── */
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-body);background:var(--body-bg);color:var(--text);
+  min-height:100vh;padding-bottom:40px;transition:background .4s,color .4s}
+/* ── Header ────────────────────────────────────────────────── */
+.site-header{background:var(--header-bg);padding:13px 20px 11px;text-align:center;
+  border-bottom:3px solid var(--accent);position:relative;overflow:hidden}
+.site-header::before,.site-header::after{content:'';position:absolute;top:0;bottom:0;
+  width:5px;background:var(--binding);opacity:.6}
+.site-header::before{left:0}.site-header::after{right:0}
+.header-inner{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap}
+.header-text h1{color:var(--header-text);font-size:1.45em;font-weight:normal;
+  font-style:italic;letter-spacing:2px;margin-bottom:1px;font-family:var(--font-head)}
+.header-text .sub{color:var(--header-sub);font-size:.76em;letter-spacing:.4px}
+.nicks-guitar{font-family:'Brush Script MT','Segoe Script',cursive;font-size:1.1em;
+  color:var(--header-sub);margin-top:2px;opacity:.9;display:none}
+.guitar-svg-wrap{flex-shrink:0;opacity:.65}
+/* Attribution */
+.attr{background:rgba(0,0,0,.22);text-align:center;padding:4px 10px;
+  font-size:.7em;color:var(--header-sub);font-family:'Segoe UI',sans-serif;letter-spacing:.3px}
+.attr a{color:var(--header-sub);opacity:.8;text-decoration:underline}
+.attr a:hover{opacity:1}
+/* ── Main ───────────────────────────────────────────────────── */
+.main{max-width:1600px;margin:0 auto;padding:13px}
+/* ── Controls ─────────────────────────────────────────────── */
+.controls{display:flex;flex-wrap:wrap;gap:9px;align-items:center;
+  background:var(--panel-bg);border:1px solid var(--panel-border);
+  border-radius:4px;padding:9px 13px;margin-bottom:11px;transition:background .4s}
+.ctrl-group{display:flex;align-items:center;gap:7px}
+.ctrl-label{font-size:.68em;font-weight:bold;text-transform:uppercase;letter-spacing:.8px;
+  color:var(--accent);font-family:'Segoe UI',sans-serif}
+select,button{background:var(--panel-bg);color:var(--text);border:1px solid var(--panel-border);
+  padding:5px 10px;border-radius:3px;cursor:pointer;font-size:.81em;
+  font-family:var(--font-body);outline:none;transition:all .15s}
+select:hover,select:focus{border-color:var(--accent)}
+button{border-color:var(--accent)}
+button:hover{background:var(--accent);color:var(--panel-bg)}
+.btn-clear{border-color:#7a1a1a;color:#7a1a1a}
+.btn-clear:hover{background:#7a1a1a;color:#fff}
+.btn-manual{border-style:dashed}
+.sep{width:1px;height:20px;background:var(--panel-border);flex-shrink:0}
+/* ── Custom tuning panel ───────────────────────────────────── */
+.custom-panel{display:none;background:var(--panel-bg);border:1px solid var(--panel-border);
+  border-radius:4px;padding:11px 13px;margin-bottom:11px;transition:background .4s}
+.custom-panel.open{display:block}
+.custom-panel h4{font-size:.72em;text-transform:uppercase;letter-spacing:.7px;
+  color:var(--accent);margin-bottom:9px;font-family:'Segoe UI',sans-serif}
+.ti-row{display:flex;gap:9px;flex-wrap:wrap;align-items:flex-end;margin-bottom:9px}
+.ti-grp{display:flex;flex-direction:column;gap:3px}
+.ti-grp label{font-size:.64em;color:var(--accent);font-family:'Segoe UI',sans-serif;
+  text-align:center;white-space:pre-line}
+.ti-grp input{width:50px;text-align:center;padding:5px 4px;
+  border:1.5px solid var(--panel-border);border-radius:3px;
+  background:var(--panel-bg);color:var(--text);font-size:.84em;
+  font-family:'Segoe UI',sans-serif;text-transform:uppercase;transition:border-color .15s}
+.ti-grp input.err{border-color:#cc2020;background:#fff0f0}
+.ti-grp input.ok{border-color:#2a8040}
+.ti-err{font-size:.64em;color:#cc2020;font-family:'Segoe UI',sans-serif;min-height:13px}
+.custom-btns{display:flex;gap:8px}
+/* ── Fretboard section ─────────────────────────────────────── */
+.fb-section{background:var(--panel-bg);border:1px solid var(--panel-border);
+  border-radius:4px;padding:10px 12px 8px;margin-bottom:11px;overflow-x:auto;transition:background .4s}
+.fb-hint{text-align:center;font-size:.7em;color:var(--accent);
+  margin-bottom:8px;font-style:italic;font-family:'Segoe UI',sans-serif}
+.fb-body{display:inline-block;min-width:max-content}
+.fn-row{display:flex;margin-left:98px}
+.fn{width:54px;text-align:center;font-size:.67em;color:var(--accent);
+  font-weight:bold;padding:2px 0;font-family:'Segoe UI',sans-serif}
+/* ── Neck ───────────────────────────────────────────────────── */
+.neck-wrap{position:relative;background:var(--neck-bg);
+  border-top:4px solid var(--binding);border-bottom:4px solid var(--binding);
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.55),inset 0 -2px 8px rgba(0,0,0,.55),
+    0 2px 10px rgba(0,0,0,.25);border-radius:2px}
+.neck-wrap::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;
+  background:repeating-linear-gradient(to bottom,transparent 0,rgba(255,200,100,.022) 2px,
+    transparent 4px,rgba(0,0,0,.03) 7px,transparent 9px)}
+/* ── String rows ───────────────────────────────────────────── */
+.string-row{display:flex;align-items:stretch;position:relative}
+.s-label{width:90px;flex-shrink:0;display:flex;flex-direction:column;justify-content:center;
+  align-items:flex-end;padding-right:9px;font-size:.71em;line-height:1.3}
+.s-num{color:var(--accent);font-family:'Segoe UI',sans-serif}
+.s-name{color:var(--text);font-weight:bold;font-size:1.07em}
+.nut-bar{width:var(--nut-w,8px);flex-shrink:0;background:var(--nut-bg);
+  border:1px solid var(--nut-border);border-radius:1px;margin:3px 0;z-index:6}
+.str-cells{display:flex;position:relative;flex-shrink:0;overflow:visible}
+.str-line{position:absolute;left:0;right:0;pointer-events:none;z-index:2}
+/* ── Fret cells ─────────────────────────────────────────────── */
+.fc{width:54px;position:relative;cursor:pointer;flex-shrink:0;background:transparent;
+  z-index:3;user-select:none;transition:background .1s}
+/* Realistic metallic fret wire — rounded cross-section via gradient ::after */
+.fc::after{content:'';position:absolute;right:-2.5px;top:0;bottom:0;width:5px;
+  background:linear-gradient(to right,var(--fw-lo) 0%,var(--fw-mid) 28%,
+    var(--fw-hi) 50%,var(--fw-mid) 72%,var(--fw-lo) 100%);
+  border-radius:2.5px;box-shadow:1px 0 3px rgba(0,0,0,.5),inset 0 0 1px rgba(255,255,255,.2);
+  z-index:10;pointer-events:none}
+.fc.open-str{background:rgba(255,240,180,.04)}
+.fc.open-str::after{display:none}
+.fc:hover{background:rgba(255,220,100,.07)}
+/* Finger circle */
+.fc-ring{position:absolute;width:22px;height:22px;border-radius:50%;left:50%;
+  transform:translateX(-50%);pointer-events:none;z-index:4;opacity:0;transition:opacity .12s}
+.fc:hover .fc-ring{opacity:1;background:transparent;border:2px dashed rgba(232,220,192,.5)}
+.fc.selected .fc-ring{opacity:1;background:#0e0704;border:2.5px solid #e8dfc0;
+  box-shadow:0 1px 6px rgba(0,0,0,.7)}
+.fc-note{position:absolute;bottom:3px;left:0;right:0;text-align:center;font-size:.61em;
+  pointer-events:none;z-index:4;font-family:'Segoe UI',sans-serif;
+  color:rgba(200,168,100,.48);transition:color .12s}
+.fc.selected .fc-note{color:#e8dfc0;font-weight:bold}
+.fc:hover .fc-note{color:rgba(220,188,120,.72)}
+/* ── Selected strip ────────────────────────────────────────── */
+.sel-strip{background:var(--panel-bg);border:1px solid var(--panel-border);
+  border-radius:4px;padding:9px 12px;margin-bottom:11px;transition:background .4s}
+.strip-title{font-size:.68em;text-transform:uppercase;letter-spacing:.8px;
+  color:var(--accent);font-family:'Segoe UI',sans-serif;margin-bottom:6px}
+.tag-list{display:flex;flex-wrap:wrap;gap:5px}
+.note-tag{background:var(--tag-bg);color:var(--tag-text);padding:3px 10px;border-radius:3px;
+  font-size:.74em;cursor:pointer;transition:background .15s;font-family:'Segoe UI',sans-serif}
+.note-tag:hover{background:#6b1a1a}
+.muted{color:var(--accent);font-style:italic;font-size:.78em;opacity:.55}
+/* ── Results ───────────────────────────────────────────────── */
+.results{display:grid;grid-template-columns:330px 1fr;gap:12px;margin-bottom:16px}
+@media(max-width:750px){.results{grid-template-columns:1fr}}
+.panel{background:var(--panel-bg);border:1px solid var(--panel-border);border-radius:4px;
+  padding:13px;transition:background .4s,border-color .4s}
+.panel-title{font-size:.68em;text-transform:uppercase;letter-spacing:.8px;color:var(--accent);
+  font-family:'Segoe UI',sans-serif;margin-bottom:9px;
+  border-bottom:1px solid var(--panel-border);padding-bottom:5px}
+/* Analysis */
+.chord-big{margin-bottom:11px}
+.chord-name-big{font-size:2em;font-weight:bold;color:var(--text);line-height:1;font-family:var(--font-head)}
+.chord-type-big{font-size:.76em;color:var(--accent);margin:3px 0 6px;font-style:italic;font-family:'Segoe UI',sans-serif}
+.note-chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{background:var(--chip-bg);border:1px solid var(--chip-border);border-radius:2px;
+  padding:2px 7px;font-size:.73em;color:var(--chip-text);font-family:'Segoe UI',sans-serif}
+.sec-label{font-size:.64em;text-transform:uppercase;letter-spacing:.8px;color:var(--accent);
+  font-family:'Segoe UI',sans-serif;margin:9px 0 4px}
+.match-list{border-top:1px solid var(--panel-border);padding-top:7px;margin-top:7px}
+.match-row{display:flex;align-items:center;gap:6px;padding:4px 6px;border-radius:3px;
+  cursor:pointer;transition:background .12s;border:1px solid transparent;margin-bottom:2px}
+.match-row:hover,.match-row.active{background:var(--match-hover);border-color:var(--panel-border)}
+.match-row.active{border-color:var(--accent)}
+.mr-name{font-weight:bold;color:var(--text);min-width:65px;font-family:var(--font-head);font-size:.98em}
+.mr-type{color:var(--accent);flex:1;font-size:.73em;font-family:'Segoe UI',sans-serif}
+.mr-notes{color:var(--accent);font-size:.68em;font-family:'Segoe UI',sans-serif;opacity:.65}
+.play-btn{background:none;border:1px solid var(--panel-border);border-radius:3px;
+  padding:2px 6px;font-size:.67em;cursor:pointer;color:var(--accent);flex-shrink:0;
+  font-family:'Segoe UI',sans-serif;transition:all .12s}
+.play-btn:hover{background:var(--accent);color:var(--panel-bg);border-color:var(--accent)}
+/* Diagrams */
+.diag-scroll{overflow-y:auto;max-height:640px}
+.diag-your{margin-bottom:13px}
+.diag-grid{display:flex;flex-wrap:wrap;gap:13px}
+.diag-card{text-align:center;border:2px solid transparent;border-radius:5px;
+  padding:5px 4px 3px;transition:border-color .15s,box-shadow .15s;cursor:pointer}
+.diag-card:hover{border-color:var(--panel-border)}
+.diag-card.active{border-color:var(--accent)!important;box-shadow:0 0 10px rgba(139,105,20,.3)}
+.diag-title{font-size:.73em;color:var(--accent);margin-bottom:3px;
+  font-style:italic;font-family:var(--font-head)}
+/* ── Footer ────────────────────────────────────────────────── */
+.footer{text-align:center;padding:13px;color:var(--accent);font-size:.68em;
+  border-top:1px solid var(--panel-border);font-style:italic;opacity:.65}
+.footer a{color:inherit}
+</style>
+</head>
+<body>
+
+<!-- ══ Header ═════════════════════════════════════════════════ -->
+<div class="site-header">
+  <div class="header-inner">
+    <div class="guitar-svg-wrap" id="guitarSvgL"></div>
+    <div>
+      <div id="rosette" style="display:flex;justify-content:center;margin-bottom:7px"></div>
+      <div class="header-text">
+        <h1>Guitar Fretboard Helper</h1>
+        <div class="sub" id="siteSub">Yamaha Eterna EF-31 (Acoustic)</div>
+        <div class="nicks-guitar" id="nicksLabel">Nick's guitar</div>
+      </div>
+    </div>
+    <div class="guitar-svg-wrap" id="guitarSvgR"></div>
+  </div>
+</div>
+<div class="attr">
+  Designed &amp; Published by <strong>Nick Sevostiyanov</strong>
+  &nbsp;&mdash;&nbsp;
+  <a href="https://github.com/NickSevostiyanov" target="_blank">github.com/NickSevostiyanov</a>
+</div>
+
+<div class="main">
+
+<!-- ══ Controls ═══════════════════════════════════════════════ -->
+<div class="controls">
+  <div class="ctrl-group">
+    <span class="ctrl-label">Guitar</span>
+    <select id="guitarStyle" onchange="changeStyle()">
+      <option value="yamaha">Yamaha Eterna EF-31 (Acoustic)</option>
+      <option value="strat">Fender Stratocaster</option>
+      <option value="lp">Gibson / Epiphone Les Paul</option>
+      <option value="tele">Fender Telecaster</option>
+      <option value="flyingv">Gibson Flying V (Metal)</option>
+      <option value="sg">Gibson SG</option>
+    </select>
+  </div>
+  <div class="sep"></div>
+  <div class="ctrl-group">
+    <span class="ctrl-label">Tuning</span>
+    <select id="tuningSelect" onchange="changeTuning()">
+      <option value="standard">Standard — E A D G B E</option>
+      <option value="dropD">Drop D — D A D G B E</option>
+      <option value="dropC">Drop C — C G C F A D</option>
+      <option value="dropB">Drop B — B F# B E G# C#</option>
+      <option value="halfDown">Half Step Down — Eb Ab Db Gb Bb Eb</option>
+      <option value="fullDown">Full Step Down — D G C F A D</option>
+      <option value="openG">Open G — D G D G B D</option>
+      <option value="openD">Open D — D A D F# A D</option>
+      <option value="openE">Open E — E B E G# B E</option>
+      <option value="dadgad">DADGAD — D A D G A D</option>
+      <option value="custom">Custom...</option>
+    </select>
+    <button class="btn-manual" onclick="toggleCustomPanel()">&#9881; Manual</button>
+  </div>
+  <div class="ctrl-group">
+    <span class="ctrl-label">Frets</span>
+    <select id="fretCount" onchange="buildFretboard()">
+      <option value="12">12</option><option value="15">15</option>
+      <option value="17" selected>17</option><option value="20">20</option>
+      <option value="24">24</option>
+    </select>
+  </div>
+  <div class="sep"></div>
+  <button class="btn-clear" onclick="clearAll()">Clear All</button>
+  <button onclick="analyze()">Analyze Chord</button>
+</div>
+
+<!-- ══ Custom Tuning Panel ════════════════════════════════════ -->
+<div class="custom-panel" id="customPanel">
+  <h4>Manual Tuning — Enter a note for each string (e.g. E, F#, Bb). Letters A–G only.</h4>
+  <div class="ti-row" id="tiRow"></div>
+  <div class="custom-btns">
+    <button onclick="applyCustomTuning()">Apply Tuning</button>
+    <button class="btn-clear" onclick="toggleCustomPanel()">Cancel</button>
+  </div>
+</div>
+
+<!-- ══ Fretboard ══════════════════════════════════════════════ -->
+<div class="fb-section">
+  <div class="fb-hint">High E (string 6) &uarr; top &bull; Low E (string 1) &darr; bottom &bull; Click to place a finger &bull; Click again to remove</div>
+  <div class="fn-row" id="fnTop"></div>
+  <div class="neck-wrap"><div id="fretboard" class="fb-body"></div></div>
+  <div class="fn-row" id="fnBot" style="margin-top:4px"></div>
+</div>
+
+<!-- ══ Selected notes ═════════════════════════════════════════ -->
+<div class="sel-strip">
+  <div class="strip-title">Selected Notes &nbsp;<span style="font-size:.9em;text-transform:none;letter-spacing:0;opacity:.55">(click a tag to remove)</span></div>
+  <div id="tagList" class="tag-list"><span class="muted">No notes selected — click fret cells above</span></div>
+</div>
+
+<!-- ══ Results ════════════════════════════════════════════════ -->
+<div class="results">
+  <div class="panel" id="analysisPanel">
+    <div class="panel-title">Chord Analysis</div>
+    <span class="muted">Select 2 or more notes to see chord analysis</span>
+  </div>
+  <div class="panel" id="diagramPanel">
+    <div class="panel-title">Chord Diagrams</div>
+    <span class="muted">Diagrams will appear here</span>
+  </div>
+</div>
+
+</div>
+
+<div class="footer">
+  Guitar Fretboard Helper &mdash; Designed &amp; Published by Nick Sevostiyanov
+  &mdash; <a href="https://github.com/NickSevostiyanov" target="_blank">github.com/NickSevostiyanov</a>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// GUITAR THEMES  — defines colours, fonts, and audio style
+// applyTheme() injects all values as CSS variables
+// ═══════════════════════════════════════════════════════════════
+const THEMES = {
+  yamaha:{
+    label:'Yamaha Eterna EF-31 (Acoustic)',nick:true,
+    bodyBg:'#f0ebe0',hBg:'linear-gradient(180deg,#1e0c02,#2c1204,#3d1a08)',
+    hText:'#e8dfc0',hSub:'#c8a876',binding:'#e0d4a8',
+    neckBg:'linear-gradient(to bottom,#1e0c02,#2c1204,#3a1806,#2c1204)',
+    nutBg:'linear-gradient(to right,#e8dfc0,#f5f0dc,#ddd0a8)',nutBorder:'#c4a870',nutW:'8px',
+    fwLo:'#807060',fwMid:'#b0a080',fwHi:'#d8d0b0',inlay:'#e0d4a8',
+    panelBg:'#faf5ec',panelBorder:'#d4b896',accent:'#8b6914',text:'#2a1800',
+    chipBg:'#f0e4cc',chipBorder:'#c4a070',chipText:'#5a3010',
+    tagBg:'#2c1204',tagText:'#e8dfc0',matchHover:'#f5edda',
+    fontBody:"'Palatino Linotype','Book Antiqua',Georgia,serif",
+    fontHead:"'Palatino Linotype','Book Antiqua',Georgia,serif",
+    audio:'acoustic',rosette:'classical',strWound:true,
+  },
+  strat:{
+    label:'Fender Stratocaster',nick:false,
+    bodyBg:'#eef2f8',hBg:'linear-gradient(180deg,#0d1117,#161b22,#1c2128)',
+    hText:'#e6edf3',hSub:'#8b949e',binding:'#fff',
+    neckBg:'linear-gradient(to bottom,#c49448,#b07a30,#c8985a,#b07a30)',
+    nutBg:'linear-gradient(to right,#f0ece0,#fff,#e8e4d4)',nutBorder:'#c0b890',nutW:'7px',
+    fwLo:'#606068',fwMid:'#a0a0a8',fwHi:'#e0e0ea',inlay:'#f5f5ea',
+    panelBg:'#f0f4f8',panelBorder:'#c8d4e0',accent:'#2563eb',text:'#1a2030',
+    chipBg:'#dce8f4',chipBorder:'#8ab0d4',chipText:'#1a3050',
+    tagBg:'#0d1117',tagText:'#e6edf3',matchHover:'#e4ecf4',
+    fontBody:"'Gill Sans MT','Trebuchet MS','Segoe UI',sans-serif",
+    fontHead:"'Gill Sans MT','Trebuchet MS','Segoe UI',sans-serif",
+    audio:'single_coil',rosette:'strat',strWound:false,
+  },
+  lp:{
+    label:'Gibson / Epiphone Les Paul',nick:false,
+    bodyBg:'#1a1008',hBg:'linear-gradient(180deg,#0a0400,#160800,#221000)',
+    hText:'#d4af7a',hSub:'#8b6030',binding:'#e8d890',
+    neckBg:'linear-gradient(to bottom,#0e0500,#180900,#1e0c00,#180900)',
+    nutBg:'linear-gradient(to right,#c8b880,#e8d8a0,#c8b880)',nutBorder:'#a09060',nutW:'8px',
+    fwLo:'#604010',fwMid:'#b08030',fwHi:'#e8c060',inlay:'#f0e8c0',
+    panelBg:'#1e1008',panelBorder:'#4a2a10',accent:'#c8860a',text:'#d4af7a',
+    chipBg:'#2a1808',chipBorder:'#6a3818',chipText:'#d4af7a',
+    tagBg:'#0a0400',tagText:'#d4af7a',matchHover:'#281408',
+    fontBody:"'Times New Roman',Times,serif",
+    fontHead:"'Times New Roman',Times,serif",
+    audio:'humbucker',rosette:'lp',strWound:false,
+  },
+  tele:{
+    label:'Fender Telecaster',nick:false,
+    bodyBg:'#f8f4e8',hBg:'linear-gradient(180deg,#1a1a08,#282810,#1a1a08)',
+    hText:'#f8f4e0',hSub:'#c8c080',binding:'#f0ead8',
+    neckBg:'linear-gradient(to bottom,#d4a850,#c09040,#d8b060,#c09040)',
+    nutBg:'linear-gradient(to right,#e8e4d0,#fff8e0,#e0dcc0)',nutBorder:'#c0b870',nutW:'7px',
+    fwLo:'#686860',fwMid:'#a8a890',fwHi:'#e8e8d8',inlay:'#f8f4d0',
+    panelBg:'#f8f4e8',panelBorder:'#d4c890',accent:'#c8a020',text:'#1a1800',
+    chipBg:'#f0e8c8',chipBorder:'#c0a040',chipText:'#3a3000',
+    tagBg:'#1a1a08',tagText:'#f8f4e0',matchHover:'#f0ead8',
+    fontBody:"'Courier New',Courier,monospace",
+    fontHead:"'Courier New',Courier,monospace",
+    audio:'single_coil',rosette:'tele',strWound:false,
+  },
+  flyingv:{
+    label:'Gibson Flying V (Metal)',nick:false,
+    bodyBg:'#080808',hBg:'linear-gradient(180deg,#000,#080808,#040404)',
+    hText:'#b0b0b0',hSub:'#505050',binding:'#282828',
+    neckBg:'linear-gradient(to bottom,#060606,#0c0c0c,#080808,#0c0c0c)',
+    nutBg:'linear-gradient(to right,#303038,#787888,#404050)',nutBorder:'#505060',nutW:'9px',
+    fwLo:'#202030',fwMid:'#505060',fwHi:'#b0b0c8',inlay:'#a0a0b0',
+    panelBg:'#0e0e0e',panelBorder:'#282828',accent:'#cc2020',text:'#b0b0b0',
+    chipBg:'#181818',chipBorder:'#3a3a3a',chipText:'#909090',
+    tagBg:'#cc2020',tagText:'#fff',matchHover:'#161616',
+    fontBody:"'Impact','Arial Black',sans-serif",
+    fontHead:"'Impact','Arial Black',sans-serif",
+    audio:'high_gain',rosette:'metal',strWound:false,
+  },
+  sg:{
+    label:'Gibson SG',nick:false,
+    bodyBg:'#1a0808',hBg:'linear-gradient(180deg,#200606,#300808,#200606)',
+    hText:'#e8c0c0',hSub:'#a06060',binding:'#c0a040',
+    neckBg:'linear-gradient(to bottom,#1a0500,#280800,#220600,#280800)',
+    nutBg:'linear-gradient(to right,#e0d8c8,#f8f0e0,#e0d8c8)',nutBorder:'#c0a880',nutW:'8px',
+    fwLo:'#703010',fwMid:'#c06030',fwHi:'#f09050',inlay:'#e8d890',
+    panelBg:'#1e0a0a',panelBorder:'#4a1818',accent:'#cc2020',text:'#e8c0c0',
+    chipBg:'#2a1010',chipBorder:'#5a2020',chipText:'#e8c0c0',
+    tagBg:'#200606',tagText:'#e8c0c0',matchHover:'#281010',
+    fontBody:"'Georgia',serif",fontHead:"'Georgia',serif",
+    audio:'humbucker',rosette:'sg',strWound:false,
+  },
+};
+
+// ═══════════════════════════════════════════════════════════════
+// MUSIC THEORY DATA
+// ═══════════════════════════════════════════════════════════════
+const NOTES      = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const NOTES_FLAT = ['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
+const VALID_NOTES= new Set(['C','C#','Cb','D','D#','Db','E','E#','Eb','F','F#','Fb',
+  'G','G#','Gb','A','A#','Ab','B','B#','Bb']);
+
+const TUNINGS = {
+  standard:[4,9,2,7,11,4],dropD:[2,9,2,7,11,4],dropC:[0,7,0,5,9,2],
+  dropB:[11,6,11,4,8,1],halfDown:[3,8,1,6,10,3],fullDown:[2,7,0,5,9,2],
+  openG:[2,7,2,7,11,2],openD:[2,9,2,6,9,2],openE:[4,11,4,8,11,4],dadgad:[2,9,2,7,9,2],
+};
+const STRING_NAMES = {
+  standard:['Low E','A','D','G','B','High E'],dropD:['Low D','A','D','G','B','High E'],
+  dropC:['Low C','G','C','F','A','High D'],dropB:['Low B','F#','B','E','G#','High C#'],
+  halfDown:['Eb','Ab','Db','Gb','Bb','High Eb'],fullDown:['Low D','G','C','F','A','High D'],
+  openG:['Low D','G','D','G','B','High D'],openD:['Low D','A','D','F#','A','High D'],
+  openE:['Low E','B','E','G#','B','High E'],dadgad:['Low D','A','D','G','A','High D'],
+  custom:['Str 1','Str 2','Str 3','Str 4','Str 5','Str 6'],
+};
+
+// String visual properties: index 0=str1(lowE) … 5=str6(highE)
+const STR_PROPS=[
+  {h:48,sw:2.6,wound:true},{h:46,sw:2.1,wound:true},{h:44,sw:1.7,wound:true},
+  {h:42,sw:1.3,wound:false},{h:40,sw:1.0,wound:false},{h:38,sw:0.8,wound:false},
+];
+
+// Chord interval patterns
+const CHORD_DB=[
+  {sym:'5',   name:'Power Chord',        iv:[0,7],          cx:0},
+  {sym:'',    name:'Major',              iv:[0,4,7],        cx:1},
+  {sym:'m',   name:'Minor',              iv:[0,3,7],        cx:1},
+  {sym:'dim', name:'Diminished',         iv:[0,3,6],        cx:1},
+  {sym:'aug', name:'Augmented',          iv:[0,4,8],        cx:1},
+  {sym:'sus2',name:'Suspended 2nd',      iv:[0,2,7],        cx:1},
+  {sym:'sus4',name:'Suspended 4th',      iv:[0,5,7],        cx:1},
+  {sym:'7',   name:'Dominant 7th',       iv:[0,4,7,10],     cx:2},
+  {sym:'maj7',name:'Major 7th',          iv:[0,4,7,11],     cx:2},
+  {sym:'m7',  name:'Minor 7th',          iv:[0,3,7,10],     cx:2},
+  {sym:'dim7',name:'Diminished 7th',     iv:[0,3,6,9],      cx:2},
+  {sym:'m7b5',name:'Half-Dim 7th',       iv:[0,3,6,10],     cx:2},
+  {sym:'aug7',name:'Augmented 7th',      iv:[0,4,8,10],     cx:2},
+  {sym:'mMaj7',name:'Minor Major 7th',   iv:[0,3,7,11],     cx:2},
+  {sym:'6',   name:'Major 6th',          iv:[0,4,7,9],      cx:2},
+  {sym:'m6',  name:'Minor 6th',          iv:[0,3,7,9],      cx:2},
+  {sym:'add9',name:'Add 9',              iv:[0,2,4,7],      cx:2},
+  {sym:'add11',name:'Add 11',            iv:[0,4,5,7],      cx:2},
+  {sym:'9',   name:'Dominant 9th',       iv:[0,2,4,7,10],   cx:3},
+  {sym:'maj9',name:'Major 9th',          iv:[0,2,4,7,11],   cx:3},
+  {sym:'m9',  name:'Minor 9th',          iv:[0,2,3,7,10],   cx:3},
+  {sym:'6/9', name:'Six-Nine',           iv:[0,2,4,7,9],    cx:3},
+  {sym:'11',  name:'Dominant 11th',      iv:[0,2,4,5,7,10], cx:4},
+  {sym:'maj11',name:'Major 11th',        iv:[0,2,4,5,7,11], cx:4},
+  {sym:'m11', name:'Minor 11th',         iv:[0,2,3,5,7,10], cx:4},
+];
+
+const VOICINGS={
+  'C':{f:['x',3,2,0,1,0],b:null},'D':{f:['x','x',0,2,3,2],b:null},
+  'E':{f:[0,2,2,1,0,0],b:null},'F':{f:[1,3,3,2,1,1],b:1},
+  'G':{f:[3,2,0,0,0,3],b:null},'A':{f:['x',0,2,2,2,0],b:null},'B':{f:['x',2,4,4,4,2],b:2},
+  'Cm':{f:['x',3,5,5,4,3],b:3},'Dm':{f:['x','x',0,2,3,1],b:null},
+  'Em':{f:[0,2,2,0,0,0],b:null},'Fm':{f:[1,3,3,1,1,1],b:1},
+  'Gm':{f:[3,5,5,3,3,3],b:3},'Am':{f:['x',0,2,2,1,0],b:null},'Bm':{f:['x',2,4,4,3,2],b:2},
+  'C#':{f:['x',4,6,6,6,4],b:4},'C#m':{f:['x',4,6,6,5,4],b:4},
+  'Db':{f:['x',4,6,6,6,4],b:4},'Dbm':{f:['x',4,6,6,5,4],b:4},
+  'D#':{f:['x',6,8,8,8,6],b:6},'D#m':{f:['x',6,8,8,7,6],b:6},
+  'Eb':{f:['x',6,8,8,8,6],b:6},'Ebm':{f:['x',6,8,8,7,6],b:6},
+  'F#':{f:[2,4,4,3,2,2],b:2},'F#m':{f:[2,4,4,2,2,2],b:2},
+  'Gb':{f:[2,4,4,3,2,2],b:2},'Gbm':{f:[2,4,4,2,2,2],b:2},
+  'G#':{f:[4,6,6,5,4,4],b:4},'G#m':{f:[4,6,6,4,4,4],b:4},
+  'Ab':{f:[4,6,6,5,4,4],b:4},'Abm':{f:[4,6,6,4,4,4],b:4},
+  'A#':{f:['x',1,3,3,3,1],b:1},'A#m':{f:['x',1,3,3,2,1],b:1},
+  'Bb':{f:['x',1,3,3,3,1],b:1},'Bbm':{f:['x',1,3,3,2,1],b:1},
+  'E7':{f:[0,2,0,1,0,0],b:null},'A7':{f:['x',0,2,0,2,0],b:null},
+  'D7':{f:['x','x',0,2,1,2],b:null},'G7':{f:[3,2,0,0,0,1],b:null},
+  'C7':{f:['x',3,2,3,1,0],b:null},'B7':{f:['x',2,1,2,0,2],b:null},
+  'F7':{f:[1,3,1,2,1,1],b:1},
+  'Em7':{f:[0,2,2,0,3,0],b:null},'Am7':{f:['x',0,2,0,1,0],b:null},
+  'Dm7':{f:['x','x',0,2,1,1],b:null},
+  'Gmaj7':{f:[3,2,0,0,0,2],b:null},'Cmaj7':{f:['x',3,2,0,0,0],b:null},
+  'Fmaj7':{f:['x','x',3,2,1,0],b:null},'Emaj7':{f:[0,2,1,1,0,0],b:null},
+  'Amaj7':{f:['x',0,2,1,2,0],b:null},
+  'Edim':{f:[0,1,2,3,'x','x'],b:null},'Adim':{f:['x',0,1,2,1,'x'],b:null},
+  'Ddim':{f:['x','x',0,1,0,1],b:null},
+  'E5':{f:[0,2,2,'x','x','x'],b:null},'A5':{f:['x',0,2,2,'x','x'],b:null},
+  'D5':{f:['x','x',0,2,3,'x'],b:null},'G5':{f:[3,5,5,'x','x','x'],b:null},
+};
+
+const INLAY_SINGLE=new Set([3,5,7,9,15,17,19,21]);
+const INLAY_DOUBLE=new Set([12,24]);
+
+// ═══════════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════════
+let currentStyle='yamaha';
+let tuning='standard';
+let numFrets=17;
+let customTuning=[4,9,2,7,11,4];
+const sel=new Map();
+let audioCtx=null;
+let masterBus=null;   // all audio routes here → limiter → output
+let lastMatches=[];
+
+// ═══════════════════════════════════════════════════════════════
+// THEME APPLICATION
+// ═══════════════════════════════════════════════════════════════
+function changeStyle(){
+  currentStyle=document.getElementById('guitarStyle').value;
+  applyTheme(currentStyle);
+  buildFretboard();
+}
+
+function applyTheme(name){
+  const t=THEMES[name],r=document.documentElement.style;
+  r.setProperty('--body-bg',t.bodyBg);r.setProperty('--header-bg',t.hBg);
+  r.setProperty('--header-text',t.hText);r.setProperty('--header-sub',t.hSub);
+  r.setProperty('--binding',t.binding);r.setProperty('--neck-bg',t.neckBg);
+  r.setProperty('--nut-bg',t.nutBg);r.setProperty('--nut-border',t.nutBorder);
+  r.setProperty('--nut-w',t.nutW);
+  r.setProperty('--fw-lo',t.fwLo);r.setProperty('--fw-mid',t.fwMid);r.setProperty('--fw-hi',t.fwHi);
+  r.setProperty('--inlay-col',t.inlay);
+  r.setProperty('--panel-bg',t.panelBg);r.setProperty('--panel-border',t.panelBorder);
+  r.setProperty('--accent',t.accent);r.setProperty('--text',t.text);
+  r.setProperty('--chip-bg',t.chipBg);r.setProperty('--chip-border',t.chipBorder);
+  r.setProperty('--chip-text',t.chipText);
+  r.setProperty('--tag-bg',t.tagBg);r.setProperty('--tag-text',t.tagText);
+  r.setProperty('--match-hover',t.matchHover);
+  r.setProperty('--font-body',t.fontBody);r.setProperty('--font-head',t.fontHead);
+  document.getElementById('siteSub').textContent=t.label;
+  document.getElementById('nicksLabel').style.display=t.nick?'block':'none';
+  document.getElementById('rosette').innerHTML=buildRosette(t);
+  document.getElementById('guitarSvgL').innerHTML=buildGuitarSvg(name,t.hSub,false);
+  document.getElementById('guitarSvgR').innerHTML=buildGuitarSvg(name,t.hSub,true);
+}
+
+// ─── Header rosettes ─────────────────────────────────────────
+function buildRosette(t){
+  const c=t.hSub,a=t.accent;
+  if(t.rosette==='classical'){
+    const dots=[...Array(16)].map((_,i)=>{const r=i*22.5*Math.PI/180;
+      return `<circle cx="${(38+29.5*Math.sin(r)).toFixed(1)}" cy="${(38-29.5*Math.cos(r)).toFixed(1)}" r="1.8" fill="${a}"/>`;
+    }).join('');
+    return `<svg width="76" height="76" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="38" cy="38" r="36" fill="none" stroke="${c}" stroke-width="1"/>
+      <circle cx="38" cy="38" r="33" fill="none" stroke="${a}" stroke-width=".5"/>
+      <circle cx="38" cy="38" r="30" fill="none" stroke="${c}" stroke-width="1.5"/>
+      <circle cx="38" cy="38" r="27" fill="#1a0c02" stroke="#5a3808" stroke-width=".8"/>
+      ${dots}
+      <circle cx="38" cy="38" r="22" fill="none" stroke="${a}" stroke-width=".5"/>
+      <circle cx="38" cy="38" r="18" fill="none" stroke="${c}" stroke-width=".8"/>
+      <circle cx="38" cy="38" r="14" fill="#060200"/>
+    </svg>`;
+  }
+  if(t.rosette==='metal'){
+    const star=[...Array(5)].map((_,i)=>{const o=i*72-90,r1=o*Math.PI/180,r2=(o+36)*Math.PI/180;
+      return `<line x1="${(38+30*Math.cos(r1)).toFixed(1)}" y1="${(38+30*Math.sin(r1)).toFixed(1)}" x2="${(38+12*Math.cos(r2)).toFixed(1)}" y2="${(38+12*Math.sin(r2)).toFixed(1)}" stroke="${a}" stroke-width="2"/>`;
+    }).join('');
+    return `<svg width="76" height="76" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="38" cy="38" r="35" fill="none" stroke="${c}" stroke-width="1"/>${star}
+      <circle cx="38" cy="38" r="9" fill="none" stroke="${a}" stroke-width="1.5"/>
+    </svg>`;
+  }
+  // Generic
+  return `<svg width="76" height="76" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="38" cy="38" r="35" fill="none" stroke="${c}" stroke-width="1.5"/>
+    <circle cx="38" cy="38" r="26" fill="none" stroke="${a}" stroke-width="2"/>
+    <circle cx="38" cy="38" r="14" fill="${a}" opacity=".18"/>
+  </svg>`;
+}
+
+// ─── Guitar silhouette SVGs ───────────────────────────────────
+function buildGuitarSvg(name,col,flip){
+  const g=flip?'transform="scale(-1,1) translate(-60,0)"':'';
+  const paths={
+    yamaha:`<ellipse cx="30" cy="88" rx="21" ry="24" fill="${col}" opacity=".45"/>
+      <ellipse cx="30" cy="58" rx="17" ry="15" fill="${col}" opacity=".45"/>
+      <rect x="23" y="66" width="14" height="14" fill="${col}" opacity=".45"/>
+      <rect x="27" y="22" width="6" height="40" rx="2" fill="${col}" opacity=".5"/>
+      <rect x="24" y="8" width="12" height="16" rx="2" fill="${col}" opacity=".45"/>
+      <circle cx="30" cy="70" r="5.5" fill="rgba(0,0,0,.45)"/>`,
+    strat:`<path d="M18,86 Q5,78 5,64 Q5,50 13,44 Q11,34 13,20 L15,9 L27,9 L29,20 Q31,32 28,44 Q38,48 40,62 Q41,78 34,87 Z" fill="${col}" opacity=".4"/>`,
+    lp:`<path d="M8,87 Q5,74 7,60 Q8,48 16,42 Q14,30 16,18 L18,8 L28,8 L30,18 Q32,30 30,42 Q40,46 42,58 Q44,74 38,87 Q24,96 8,87 Z" fill="${col}" opacity=".4"/>`,
+    tele:`<path d="M9,87 Q6,76 7,60 Q7,50 15,46 Q13,34 15,18 L17,8 L28,8 L30,18 Q31,30 29,44 Q39,48 41,60 Q41,76 37,87 Z" fill="${col}" opacity=".38"/>`,
+    flyingv:`<path d="M24,10 L24,50 L4,86 L18,86 L30,62 L42,86 L56,86 L36,50 L36,10 Z" fill="${col}" opacity=".38"/>`,
+    sg:`<path d="M24,10 L24,36 Q16,40 8,52 Q4,63 9,76 Q15,88 26,88 L34,88 Q45,88 51,76 Q56,63 52,52 Q44,40 36,36 L36,10 Z" fill="${col}" opacity=".38"/>
+      <path d="M24,40 Q20,47 24,54 Q28,58 30,54 L30,40 Z" fill="rgba(0,0,0,.2)"/>
+      <path d="M36,40 Q40,47 36,54 Q32,58 30,54 L30,40 Z" fill="rgba(0,0,0,.2)"/>`,
+  };
+  return `<svg width="60" height="110" viewBox="0 0 60 110" xmlns="http://www.w3.org/2000/svg">
+    <g ${g}>${paths[name]||paths.yamaha}</g></svg>`;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// FRETBOARD
+// ═══════════════════════════════════════════════════════════════
+function getActiveTuning(){return tuning==='custom'?customTuning:TUNINGS[tuning]||TUNINGS.standard;}
+function getStringNames(){return tuning==='custom'?customTuning.map((n,i)=>`S${i+1}:${NOTES[n]}`):STRING_NAMES[tuning]||STRING_NAMES.standard;}
+
+function buildFretboard(){
+  numFrets=parseInt(document.getElementById('fretCount').value);
+  const wrap=document.getElementById('fretboard');
+  wrap.innerHTML='';
+  const tnotes=getActiveTuning(),snames=getStringNames();
+
+  // Fret number rows
+  ['fnTop','fnBot'].forEach(id=>{
+    const row=document.getElementById(id);row.innerHTML='';
+    const off=document.createElement('div');off.style.cssText='width:8px;flex-shrink:0';
+    row.appendChild(off);
+    for(let f=0;f<=numFrets;f++){
+      const d=document.createElement('div');d.className='fn';d.textContent=f;row.appendChild(d);
+    }
+  });
+
+  // Strings: HIGH E (s=5) at top → LOW E (s=0) at bottom
+  for(let dr=0;dr<6;dr++){
+    const s=5-dr,sp=STR_PROPS[s],strY=Math.round(sp.h/2)-5;
+    const row=document.createElement('div');
+    row.className='string-row';row.style.height=sp.h+'px';
+
+    const lbl=document.createElement('div');lbl.className='s-label';
+    lbl.innerHTML=`<span class="s-num">Str ${s+1}</span><span class="s-name">${snames[s]}</span>`;
+    row.appendChild(lbl);
+
+    const nut=document.createElement('div');nut.className='nut-bar';row.appendChild(nut);
+
+    const cells=document.createElement('div');cells.className='str-cells';
+
+    // String line — wound strings get a subtle spiral look via repeating gradient
+    const strLine=document.createElement('div');strLine.className='str-line';
+    const t=THEMES[currentStyle];
+    let strBg;
+    if(sp.wound){
+      strBg=currentStyle==='yamaha'
+        ?`repeating-linear-gradient(45deg,#8a6020 0px,#8a6020 2px,#c09040 2px,#c09040 4px)`
+        :`repeating-linear-gradient(45deg,#505048 0px,#505048 2px,#a0a098 2px,#a0a098 4px)`;
+    } else {
+      strBg=currentStyle==='yamaha'
+        ?`linear-gradient(to bottom,#b0b0a0,#d0d0c0,#b0b0a0)`
+        :`linear-gradient(to bottom,#c8c8c0,#e0e0d8,#c8c8c0)`;
+    }
+    strLine.style.cssText=`top:${strY}px;height:${sp.sw}px;background:${strBg};box-shadow:0 0 4px rgba(0,0,0,.45);`;
+    cells.appendChild(strLine);
+
+    // Fret cells
+    for(let f=0;f<=numFrets;f++){
+      const ni=(tnotes[s]+f)%12,note=NOTES[ni],key=`${s}-${f}`;
+      const cell=document.createElement('div');
+      cell.className='fc'+(f===0?' open-str':'');
+      cell.style.height=sp.h+'px';
+      if(sel.has(key))cell.classList.add('selected');
+      cell.dataset.key=key;
+
+      const ring=document.createElement('div');ring.className='fc-ring';
+      ring.style.top=(strY-11)+'px';cell.appendChild(ring);
+
+      const nl=document.createElement('span');nl.className='fc-note';nl.textContent=note;cell.appendChild(nl);
+      cell.addEventListener('click',()=>toggleNote(s,f,note,cell));
+      cells.appendChild(cell);
+    }
+    row.appendChild(cells);wrap.appendChild(row);
+    // Inlay strip between G (s=3) and D (s=2)
+    if(s===3)wrap.appendChild(buildInlayStrip());
+  }
+  refreshTags();analyze();
+}
+
+function buildInlayStrip(){
+  const strip=document.createElement('div');strip.style.cssText='display:flex;height:11px;';
+  const off=document.createElement('div');off.style.cssText='width:98px;flex-shrink:0';strip.appendChild(off);
+  const col=getComputedStyle(document.documentElement).getPropertyValue('--inlay-col').trim()||'#e0d4a8';
+  for(let f=0;f<=numFrets;f++){
+    const c=document.createElement('div');c.style.cssText='width:54px;flex-shrink:0;display:flex;align-items:center;justify-content:center;';
+    if(INLAY_DOUBLE.has(f)){
+      c.innerHTML=`<svg width="30" height="11" xmlns="http://www.w3.org/2000/svg"><circle cx="8" cy="5.5" r="3.8" fill="${col}" opacity=".9"/><circle cx="22" cy="5.5" r="3.8" fill="${col}" opacity=".9"/></svg>`;
+    } else if(INLAY_SINGLE.has(f)){
+      c.innerHTML=`<svg width="10" height="11" xmlns="http://www.w3.org/2000/svg"><circle cx="5" cy="5.5" r="3.8" fill="${col}" opacity=".85"/></svg>`;
+    }
+    strip.appendChild(c);
+  }
+  return strip;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// CUSTOM TUNING
+// ═══════════════════════════════════════════════════════════════
+function toggleCustomPanel(){
+  const p=document.getElementById('customPanel');
+  if(p.classList.toggle('open'))buildCustomInputs();
+}
+function buildCustomInputs(){
+  const row=document.getElementById('tiRow');row.innerHTML='';
+  const cur=getActiveTuning();
+  const lbls=['Str 1\n(Low)','Str 2','Str 3','Str 4','Str 5','Str 6\n(High)'];
+  for(let i=0;i<6;i++){
+    const g=document.createElement('div');g.className='ti-grp';
+    const l=document.createElement('label');l.textContent=lbls[i];
+    const inp=document.createElement('input');
+    inp.type='text';inp.maxLength=2;inp.id=`cti-${i}`;inp.value=NOTES[cur[i]];inp.placeholder='E';
+    inp.addEventListener('input',()=>validateTI(inp,i));
+    inp.addEventListener('blur',()=>validateTI(inp,i));
+    const e=document.createElement('div');e.className='ti-err';e.id=`cte-${i}`;
+    g.appendChild(l);g.appendChild(inp);g.appendChild(e);row.appendChild(g);
+  }
+}
+function validateTI(inp,i){
+  const raw=inp.value.trim();
+  const e=document.getElementById(`cte-${i}`);
+  if(!raw){inp.className='';e.textContent='';return false;}
+  const norm=raw[0].toUpperCase()+raw.slice(1).toLowerCase();
+  const ok=/^[A-G][#b]?$/.test(norm)&&VALID_NOTES.has(norm);
+  if(ok){inp.className='ok';e.textContent='';inp.value=norm;return true;}
+  inp.className='err';
+  e.textContent=/[^A-Ga-g#b]/.test(raw)?'Invalid char':'Not a valid note';
+  return false;
+}
+function applyCustomTuning(){
+  const t=[];
+  for(let i=0;i<6;i++){
+    const inp=document.getElementById(`cti-${i}`);
+    if(!validateTI(inp,i))return;
+    const note=inp.value.trim();
+    let idx=NOTES.indexOf(note);if(idx<0)idx=NOTES_FLAT.indexOf(note);
+    if(idx<0){document.getElementById(`cte-${i}`).textContent='Not found';return;}
+    t.push(idx);
+  }
+  customTuning=t;tuning='custom';
+  document.getElementById('tuningSelect').value='custom';
+  toggleCustomPanel();sel.clear();buildFretboard();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// NOTE SELECTION
+// ═══════════════════════════════════════════════════════════════
+function toggleNote(str,fret,note,cell){
+  const key=`${str}-${fret}`;
+  if(sel.has(key)){sel.delete(key);cell.classList.remove('selected');}
+  else{sel.set(key,{str,fret,note});cell.classList.add('selected');}
+  refreshTags();analyze();
+}
+function removeNote(key){
+  sel.delete(key);
+  const cell=document.querySelector(`.fc[data-key="${key}"]`);
+  if(cell)cell.classList.remove('selected');
+  refreshTags();analyze();
+}
+function clearAll(){
+  sel.clear();document.querySelectorAll('.fc.selected').forEach(c=>c.classList.remove('selected'));
+  refreshTags();analyze();
+}
+function changeTuning(){
+  const v=document.getElementById('tuningSelect').value;
+  if(v==='custom'){toggleCustomPanel();return;}
+  tuning=v;
+  const tn=TUNINGS[tuning];
+  sel.forEach((val,k)=>{val.note=NOTES[(tn[val.str]+val.fret)%12];});
+  buildFretboard();
+}
+function refreshTags(){
+  const tl=document.getElementById('tagList');
+  if(!sel.size){tl.innerHTML='<span class="muted">No notes selected — click fret cells above</span>';return;}
+  const sorted=[...sel.entries()].sort((a,b)=>{
+    const[as,af]=a[0].split('-').map(Number),[bs,bf]=b[0].split('-').map(Number);
+    return as-bs||af-bf;
+  });
+  tl.innerHTML=sorted.map(([k,{str,fret,note}])=>
+    `<span class="note-tag" onclick="removeNote('${k}')" title="Remove">S${str+1} F${fret} ${note}</span>`
+  ).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// CHORD DETECTION
+// ═══════════════════════════════════════════════════════════════
+function detectChords(pcs){
+  const pcSet=new Set(pcs),results=[];
+  for(let root=0;root<12;root++){
+    for(const pat of CHORD_DB){
+      const needed=pat.iv.map(i=>(root+i)%12);
+      if(!needed.every(n=>pcSet.has(n)))continue;
+      results.push({root:NOTES[root],rootFlat:NOTES_FLAT[root],
+        sym:pat.sym,name:pat.name,cx:pat.cx,
+        noteNames:needed.map(n=>NOTES[n]),coverage:needed.length/pcSet.size});
+    }
+  }
+  results.sort((a,b)=>b.coverage-a.coverage||a.cx-b.cx||a.noteNames.length-b.noteNames.length);
+  const seen=new Set();
+  return results.filter(r=>{const k=r.root+r.sym;if(seen.has(k))return false;seen.add(k);return true;});
+}
+
+// ═══════════════════════════════════════════════════════════════
+// ANALYZE — builds both panels
+// ═══════════════════════════════════════════════════════════════
+function analyze(){
+  const aP=document.getElementById('analysisPanel'),dP=document.getElementById('diagramPanel');
+  if(sel.size<2){
+    aP.innerHTML='<div class="panel-title">Chord Analysis</div><span class="muted">Select 2 or more notes</span>';
+    dP.innerHTML='<div class="panel-title">Chord Diagrams</div><span class="muted">Diagrams will appear here</span>';
+    lastMatches=[];return;
+  }
+  const pcSet=new Set();sel.forEach(({note})=>pcSet.add(NOTES.indexOf(note)));
+  const matches=detectChords([...pcSet]);lastMatches=matches;
+  if(!matches.length){
+    aP.innerHTML='<div class="panel-title">Chord Analysis</div><span class="muted">No standard chord detected.</span>';
+    dP.innerHTML='<div class="panel-title">Chord Diagrams</div>';return;
+  }
+  const simple=matches[0],complex=matches[matches.length-1];
+
+  // ── Analysis panel ──────────────────────────────────────
+  let aH='<div class="panel-title">Chord Analysis</div>';
+  aH+=`<div class="chord-big">
+    <div class="sec-label">Simplest Match</div>
+    <div class="chord-name-big">${simple.root}${simple.sym||''}</div>
+    <div class="chord-type-big">${simple.root} ${simple.name}</div>
+    <div class="note-chips">${simple.noteNames.map(n=>`<span class="chip">${n}</span>`).join('')}</div>
+  </div>`;
+  if(matches.length>1&&(complex.root!==simple.root||complex.sym!==simple.sym)){
+    aH+=`<div class="sec-label">Most Specific</div>
+    <div style="background:var(--chip-bg);border:1px solid var(--chip-border);border-radius:3px;padding:8px 10px;margin-bottom:6px">
+      <div class="chord-name-big" style="font-size:1.5em">${complex.root}${complex.sym}</div>
+      <div class="chord-type-big">${complex.root} ${complex.name}</div>
+      <div class="note-chips">${complex.noteNames.map(n=>`<span class="chip">${n}</span>`).join('')}</div>
+    </div>`;
+  }
+  aH+=`<div class="match-list"><div class="sec-label">All matches (${matches.length})</div>`;
+  matches.forEach((m,i)=>{
+    aH+=`<div class="match-row" id="mrow-${i}" onmouseenter="hoverMatch(${i})" onmouseleave="hoverMatch(-1)" onclick="playMatchChord(${i})">
+      <span class="mr-name">${m.root}${m.sym||'<span style="opacity:.45;font-size:.8em">maj</span>'}</span>
+      <span class="mr-type">${m.name}</span>
+      <span class="mr-notes">${m.noteNames.join(' ')}</span>
+      <button class="play-btn" onclick="event.stopPropagation();playMatchChord(${i})" title="Play chord">&#9654;</button>
+    </div>`;
+  });
+  aH+='</div>';aP.innerHTML=aH;
+
+  // ── Diagrams panel ──────────────────────────────────────
+  const yourFrets=getSelFrets();
+  let dH='<div class="panel-title">Chord Diagrams</div><div class="diag-scroll">';
+  dH+=`<div class="diag-your">
+    <div class="sec-label">Your Voicing</div>
+    <div style="display:flex;align-items:flex-end;gap:9px">
+      <div class="diag-card" id="diag-your">
+        <div class="diag-title">Your selection</div>
+        ${bwChordBox(yourFrets,null)}
+      </div>
+      <button class="play-btn" style="margin-bottom:8px" onclick="playYourChord()">&#9654; Play</button>
+    </div>
+  </div>
+  <div class="sec-label">All Chord Shapes &mdash; hover a row to highlight &bull; click to play</div>
+  <div class="diag-grid" id="diagGrid">`;
+  matches.forEach((m,i)=>{
+    const v=findVoicing(m);
+    dH+=`<div class="diag-card" id="diag-${i}" onmouseenter="hoverMatch(${i})" onmouseleave="hoverMatch(-1)" onclick="playMatchChord(${i})" title="${m.root}${m.sym} — click to play">
+      <div class="diag-title">${m.root}${m.sym||'maj'}</div>
+      ${bwChordBox(v.f,v.b)}
+    </div>`;
+  });
+  dH+='</div></div>';dP.innerHTML=dH;
+}
+
+function hoverMatch(idx){
+  document.querySelectorAll('.match-row').forEach((r,i)=>r.classList.toggle('active',i===idx));
+  document.querySelectorAll('#diagGrid .diag-card').forEach((c,i)=>c.classList.toggle('active',i===idx));
+  if(idx>=0){const card=document.getElementById('diag-'+idx);if(card)card.scrollIntoView({behavior:'smooth',block:'nearest'});}
+}
+
+function findVoicing(m){
+  for(const k of[`${m.root}${m.sym}`,`${m.rootFlat}${m.sym}`])if(VOICINGS[k])return VOICINGS[k];
+  return generateVoicing(m);
+}
+function generateVoicing(m){
+  const tn=getActiveTuning(),pcs=m.noteNames.map(n=>NOTES.indexOf(n));
+  const f=tn.map(open=>{for(let fr=0;fr<=12;fr++)if(pcs.includes((open+fr)%12))return fr;return 'x';});
+  return{f,b:null};
+}
+function getSelFrets(){
+  const a=['x','x','x','x','x','x'];sel.forEach(({str,fret})=>{a[str]=fret;});return a;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// B&W CHORD BOX SVG
+// ═══════════════════════════════════════════════════════════════
+/*
+ * Clean black-and-white chord diagram.
+ * frets[6]: str1(lowE)=idx0 to str6(highE)=idx5
+ * Filled circle=pressed, empty circle=open, X lines=muted
+ * Thick top bar=nut, rounded bar=barre, position label for high chords
+ * String lines vary in thickness (bass strings thicker on left)
+ */
+function bwChordBox(frets,barFret){
+  const nums=frets.filter(f=>typeof f==='number'&&f>0);
+  const minF=nums.length?Math.min(...nums):1,maxF=nums.length?Math.max(...nums):1;
+  const startFret=maxF>5?minF:1;
+  const ROWS=5,CW=30,CH=25,PL=26,PT=30,PB=12,NS=6;
+  const W=PL+(NS-1)*CW+12,H=PT+ROWS*CH+PB;
+  let s=`<svg width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg">`;
+  s+=`<rect width="${W}" height="${H}" fill="white" rx="4" stroke="#ddd" stroke-width="1"/>`;
+  if(startFret===1){
+    s+=`<rect x="${PL}" y="${PT-2}" width="${(NS-1)*CW}" height="6" fill="#111" rx="1"/>`;
+  } else {
+    s+=`<line x1="${PL}" y1="${PT}" x2="${PL+(NS-1)*CW}" y2="${PT}" stroke="#333" stroke-width="1.5"/>`;
+    s+=`<text x="${PL-3}" y="${PT+CH*.65}" text-anchor="end" fill="#333" font-size="9" font-family="Arial">${startFret}fr</text>`;
+  }
+  for(let r=1;r<=ROWS;r++){
+    s+=`<line x1="${PL}" y1="${PT+r*CH}" x2="${PL+(NS-1)*CW}" y2="${PT+r*CH}" stroke="#bbb" stroke-width=".7"/>`;
+  }
+  for(let st=0;st<NS;st++){
+    const x=PL+st*CW,sw=(0.7+(NS-1-st)*.32).toFixed(2);
+    s+=`<line x1="${x}" y1="${PT}" x2="${x}" y2="${PT+ROWS*CH}" stroke="#222" stroke-width="${sw}"/>`;
+  }
+  if(barFret!==null&&typeof barFret==='number'){
+    const br=barFret-startFret;
+    if(br>=0&&br<ROWS){const by=PT+br*CH+CH*.5;s+=`<rect x="${PL}" y="${by-7}" width="${(NS-1)*CW}" height="14" rx="7" fill="#111" opacity=".85"/>`;}
+  }
+  frets.forEach((f,si)=>{
+    const x=PL+si*CW,ay=PT-11;
+    if(f==='x'){
+      const d=4.5;
+      s+=`<line x1="${x-d}" y1="${ay-d}" x2="${x+d}" y2="${ay+d}" stroke="#111" stroke-width="1.5" stroke-linecap="round"/>`;
+      s+=`<line x1="${x+d}" y1="${ay-d}" x2="${x-d}" y2="${ay+d}" stroke="#111" stroke-width="1.5" stroke-linecap="round"/>`;
+    } else if(f===0){
+      s+=`<circle cx="${x}" cy="${ay}" r="5" fill="white" stroke="#111" stroke-width="1.5"/>`;
+    } else {
+      const row=f-startFret;
+      if(row>=0&&row<ROWS){
+        const dy=PT+row*CH+CH*.5;
+        s+=`<circle cx="${x}" cy="${dy}" r="9" fill="#111"/>`;
+        if(startFret>1)s+=`<text x="${x}" y="${dy+3.5}" text-anchor="middle" fill="white" font-size="8" font-family="Arial">${f}</text>`;
+      }
+    }
+  });
+  for(let st=0;st<NS;st++){
+    s+=`<text x="${PL+st*CW}" y="${PT+ROWS*CH+PB-1}" text-anchor="middle" fill="#bbb" font-size="7" font-family="Arial">${st+1}</text>`;
+  }
+  return s+'</svg>';
+}
+
+// ═══════════════════════════════════════════════════════════════
+// AUDIO — Web Audio API chord synthesis
+// ═══════════════════════════════════════════════════════════════
+/*
+ * Synthesized guitar sound using additive harmonics + ADSR envelope.
+ * Not real samples — but convincingly string-pluck-like via:
+ *  - Fast attack, slow exponential decay
+ *  - Multiple sine harmonics with style-specific amplitude profiles
+ *  - Acoustic: warm mids, light feedback reverb
+ *  - Single coil (Strat/Tele): bright, crisp
+ *  - Humbucker (LP/SG): darker, more sustain
+ *  - High gain (Flying V): waveshaper distortion added
+ *
+ * Web Audio API is supported in all modern browsers.
+ * NOTE: Browser may block audio until first user interaction — clicking
+ * any fret cell or button counts as that interaction.
+ */
+const OPEN_FREQS=[82.41,110.0,146.83,196.0,246.94,329.63]; // E2 A2 D3 G3 B3 E4
+
+function getNoteFreq(strIdx,fretNum){
+  const tn=getActiveTuning(),std=TUNINGS.standard;
+  const semOffset=tuning==='custom'||tuning==='standard'?0:((tn[strIdx]-std[strIdx])+12)%12;
+  return OPEN_FREQS[strIdx]*Math.pow(2,semOffset/12)*Math.pow(2,fretNum/12);
+}
+
+function initAudio(){
+  if(!audioCtx){
+    audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+    // Master bus: all notes funnel here → hard limiter → speakers.
+    // This is what keeps the distorted guitar from blowing your ears off —
+    // the compressor clamps anything that tries to exceed -4dB at the output.
+    masterBus=audioCtx.createGain();
+    masterBus.gain.value=0.72;
+    const limiter=audioCtx.createDynamicsCompressor();
+    limiter.threshold.value=-4;   // clamp anything above -4 dB
+    limiter.knee.value=2;
+    limiter.ratio.value=20;       // near-brick-wall limiting
+    limiter.attack.value=0.001;
+    limiter.release.value=0.08;
+    masterBus.connect(limiter);
+    limiter.connect(audioCtx.destination);
+  }
+  if(audioCtx.state==='suspended')audioCtx.resume();
+}
+
+// Synthesise one plucked string note
+function pluckNote(ctx,freq,t,style){
+  if(freq<=0)return;
+  // Harmonic amplitude profiles — high_gain uses fewer/quieter harmonics
+  // because the waveshaper will create its own rich distortion harmonics.
+  // Driving the waveshaper hard with too many input harmonics is what caused
+  // the original ear-splitting volume on the Flying V.
+  const profiles={
+    acoustic:   [1,.7,.45,.3,.18,.1,.05,.025],
+    single_coil:[1,.85,.5,.18,.06,.02],
+    humbucker:  [1,.6,.28,.12,.04],
+    high_gain:  [1,.6,.3,.1,.04],   // fewer, quieter — distortion fills the rest
+  };
+  const amps=profiles[style]||profiles.acoustic;
+  const decays={acoustic:2.8,single_coil:2.0,humbucker:2.5,high_gain:3.5};
+  const decay=decays[style]||2.5;
+
+  const master=ctx.createGain();
+  master.gain.setValueAtTime(0.0001,t);
+  master.gain.linearRampToValueAtTime(0.2/amps.length,t+0.004);
+  master.gain.exponentialRampToValueAtTime(0.0001,t+decay);
+
+  if(style==='high_gain'){
+    // Pre-gain reduction: drive the waveshaper gently so it colours the tone
+    // without multiplying the output level by 5x.
+    const preGain=ctx.createGain();
+    preGain.gain.value=0.18;          // scale down before clipping stage
+
+    const dist=ctx.createWaveShaper();
+    const curve=new Float32Array(256);
+    for(let i=0;i<256;i++){const x=(i*2/256)-1;curve[i]=(Math.PI+300)*x/(Math.PI+300*Math.abs(x));}
+    dist.curve=curve;dist.oversample='4x';
+
+    // Post-gain reduction: compensate for the loudness boost distortion adds
+    const postGain=ctx.createGain();
+    postGain.gain.value=0.35;
+
+    master.connect(preGain);
+    preGain.connect(dist);
+    dist.connect(postGain);
+    postGain.connect(masterBus);
+  } else if(style==='acoustic'){
+    // Light reverb via delay feedback
+    const dly=ctx.createDelay(0.08);dly.delayTime.value=0.04;
+    const fb=ctx.createGain();fb.gain.value=0.22;
+    master.connect(dly);dly.connect(fb);fb.connect(dly);fb.connect(masterBus);
+    master.connect(masterBus);
+  } else {
+    master.connect(masterBus);
+  }
+
+  amps.forEach((amp,i)=>{
+    const hf=freq*(i+1);if(hf>20000)return;
+    const osc=ctx.createOscillator(),g=ctx.createGain();
+    osc.type='sine';osc.frequency.value=hf;g.gain.value=amp;
+    osc.connect(g);g.connect(master);
+    osc.start(t);osc.stop(t+decay+.1);
+  });
+}
+
+// Play a frets[6] array as a strummed chord
+function playFretArray(frets){
+  initAudio();
+  const style=THEMES[currentStyle].audio,now=audioCtx.currentTime;
+  frets.forEach((f,si)=>{
+    if(f==='x')return;
+    pluckNote(audioCtx,getNoteFreq(si,typeof f==='number'?f:0),now+si*0.028,style);
+  });
+}
+
+function playYourChord(){playFretArray(getSelFrets());}
+function playMatchChord(idx){const m=lastMatches[idx];if(m)playFretArray(findVoicing(m).f);}
+
+// ═══════════════════════════════════════════════════════════════
+// BOOT
+// ═══════════════════════════════════════════════════════════════
+applyTheme('yamaha');
+buildFretboard();
+</script>
+</body>
+</html>
