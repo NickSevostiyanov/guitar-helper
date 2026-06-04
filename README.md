@@ -6,7 +6,7 @@
 
 ---
 
-> A single HTML file. No install. No server. Open it in a browser and play.
+> A single HTML file. No install. No server. Just open it in a browser and start playing.
 
 Built for Nick's Yamaha Eterna EF-31 — works for any guitar.
 
@@ -14,116 +14,107 @@ Built for Nick's Yamaha Eterna EF-31 — works for any guitar.
 
 ---
 
-```
-        |-----|-----|-----|-----|-----|
-   e ---|-----|--F--|--F#-|--G--|--G#-|---
-   B ---|-----|--C--|--C#-|--D--|--D#-|---
-   G ---|--G#-|--A--|--A#-|--B--|--C--|---
-   D ---|--D#-|--E--|--F--|--F#-|--G--|---
-   A ---|--A#-|--B--|--C--|--C#-|--D--|---
-   E ---|--F--|--F#-|--G--|--G#-|--A--|---
-        |--1--|--2--|--3--|--4--|--5--|
-```
+![Main interface](screenshots/main-webpage.png)
 
 ---
 
-## What it does
+## What is this?
 
-Click notes on a visual guitar fretboard. It detects the chord, shows you
-every possible chord match, draws a diagram for each one, and plays the
-chord through your browser with a synthesized sound that matches the guitar
-style you picked.
+It's a guitar tool that runs entirely in your browser — no app to install, no account to make, nothing to pay for. Just download the HTML file, double-click it, and it opens.
 
-Everything runs in a single HTML file. No frameworks, no server, no internet
-required after download.
+You click on the fretboard where your fingers go, and it tells you what chord you're playing. It shows you a diagram of that chord, lists every possible chord it could be, and can even play the sound back to you — tuned to whichever guitar style you pick.
+
+That's it. Simple as that.
 
 ---
 
-## Features
+## What can it do?
 
-- **Visual fretboard** — High E at top, Low E at bottom (player's view).
-  Note names shown in every cell. Realistic fret wires, string lines, and
-  inlay dots.
+- **Click to place notes** — tap any cell on the fretboard to mark a finger position. Tap again to remove it.
 
-- **6 guitar styles** — Each changes the whole look of the page:
-  - Yamaha Eterna EF-31 (Acoustic) — warm wood tones, Palatino serif
-  - Fender Stratocaster — cool grey/blue, maple neck colour
-  - Gibson / Epiphone Les Paul — near-black with gold frets
-  - Fender Telecaster — cream, Courier New typewriter font
-  - Gibson Flying V — full black, Impact font, red accents
-  - Gibson SG — cherry red, Georgia serif
+- **Chord detection** — the moment you place 2 or more notes, it figures out every chord that fits what you played and ranks them from best match to loosest.
 
-- **10 tunings** — Standard, Drop D, Drop C, Drop B, Open G, Open D,
-  Open E, DADGAD, half step down, full step down.
+- **Chord diagrams** — shows you a clean black-and-white box diagram for your exact finger positions, plus one for every chord in the matches list. Hover over a chord name to highlight its diagram.
 
-- **Manual tuning** — Enter any note per string. Validates input — letters
-  A through G with optional `#` or `b` only. Rejects anything else.
+- **Play the sound** — hit the play button and it synthesizes the actual sound of that chord through your browser speakers, matched to the guitar style you chose.
 
-- **Chord detection** — Tries all 12 root notes against 25 chord patterns.
-  Returns every match ranked by coverage and complexity.
+- **6 guitar styles** — each one changes the whole look and sound of the page:
+  - Yamaha Eterna EF-31 (Acoustic) — warm wood look, soft reverb
+  - Fender Stratocaster — cool grey/blue, bright crisp tone
+  - Gibson / Epiphone Les Paul — near-black with gold, fat humbucker sound
+  - Fender Telecaster — cream and typewriter-style font, twangy tone
+  - Gibson Flying V — full black with red, heavy distorted sound
+  - Gibson SG — cherry red, dark humbucker tone
 
-- **Chord diagrams** — Black and white chord boxes for your voicing and
-  every matched chord. Hover a match to highlight its diagram.
+- **10 preset tunings** — Standard, Drop D, Drop C, Drop B, Open G, Open D, Open E, DADGAD, half step down, full step down.
 
-- **Play chord audio** — Synthesized plucked string sound via Web Audio API.
-  Each guitar style has a different harmonic profile and decay:
-  - Acoustic: warm harmonics, reverb, 2.8s decay
-  - Single coil: bright and crisp, 2.0s decay
-  - Humbucker: darker and fatter, 2.5s decay
-  - High gain: waveshaper distortion, 3.5s sustain
+- **Manual tuning** — type in any note for any string if your guitar is tuned to something unusual. It validates what you type so you can't enter gibberish.
 
 ---
 
 ## How to use it
 
-**1. Open `guitar-helper.html` in any browser.** Double-click it. That's it.
+**1. Open the file** — just double-click `guitar-helper.html`. It opens in your browser like a webpage.
 
-**2. Select a guitar style** from the first dropdown. The whole page
-   re-themes instantly.
+**2. Pick a guitar style** — use the dropdown at the top. The whole page changes look and the audio changes sound to match.
 
-**3. Select a tuning** from the second dropdown, or click **Manual** to
-   type in your own tuning note by note.
+**3. Pick a tuning** — use the second dropdown. If you're in a weird tuning, click **Manual** and type in each string's note yourself.
 
-**4. Click fret cells** to place finger markers. Click again to remove.
-   The board shows High E (string 6) at the top and Low E (string 1) at
-   the bottom — same as looking down at your guitar while you're playing.
+**4. Click the fretboard** — tap any box on the fretboard where your fingers go. The fretboard is laid out the same way you'd look down at your guitar while playing — high E string at the top, low E at the bottom. Each box already shows the note name so you always know where you are.
 
-**5. Read the chord analysis** — appears automatically once 2+ notes are
-   placed. Shows simplest match, most specific match, and all matches.
+**5. See the chords appear** — as soon as you've placed 2 or more notes, the chord analysis shows up below the fretboard. It lists every chord your notes could form, ranked by how well they fit.
 
-**6. Read the chord diagrams** — your exact voicing is shown, plus a
-   diagram for every chord in the matches list.
+![Telecaster with notes placed and chord analysis showing](screenshots/telecaster-webpage.png)
 
-**7. Play it** — click any ▶ button or click a diagram to hear the chord.
+*Example above: notes placed on the fretboard, chord matches and diagrams appear automatically below.*
+
+**6. Read the diagrams** — scroll down to see chord box diagrams for every match. Hover over a chord name in the list to highlight the matching diagram.
+
+**7. Hit play** — click the play button (▶) next to any chord to hear it.
 
 ---
 
-## Chord detection explained
+## Understanding the chord diagrams
 
-When you place notes, the app collects the unique pitch classes (e.g. E, G#, B)
-and runs them through this logic:
+```
+  ╭───────────╮
+  │ X  ○      │   X = don't play this string
+  ├───────────┤   ○ = play it open (no finger needed)
+  │    ●   ●  │   ● = press here
+  ├───────────┤
+  │    ●   ●  │   A number to the left (e.g. 5fr)
+  ├───────────┤   means the diagram starts at that fret,
+  │  ●        │   not at the nut of the guitar.
+  ├───────────┤
+  │           │   A thick bar across strings
+  ╰───────────╯   = barre (one finger covers all those strings).
+```
+
+---
+
+## How chord detection works
+
+When you place notes, the app grabs the unique note names from what you clicked (for example: E, G#, B) and checks them against every possible chord — all 12 musical roots multiplied by 25 chord types. That's 300 combinations tested instantly.
+
+Each combination gets a score based on how much of what you played it can explain:
 
 ```
   Notes placed: E + G# + B
 
-  For every root (C, C#, D ... B) x every pattern (major, minor, dim ...):
-    compute which notes the chord needs
-    check if all of them are present in what you played
-    score by coverage = notes matched / notes played
+  E major needs: E, G#, B  → all three match → 100% — perfect fit
+  E minor needs: E, G,  B  → G# doesn't match G → no match
+  E5    needs: E, B        → two out of three → 67% — partial fit
 
-  E major  [0, 4, 7] from root E = E, G#, B  → all present → 100% coverage
-  E minor  [0, 3, 7] from root E = E, G,  B  → G# ≠ G      → no match
-  E5       [0, 7]    from root E = E, B       → subset match → 67% coverage
-
-  Sort: highest coverage first, then simplest chord first.
+  Results sorted: best coverage first, simplest chord first.
 ```
 
-Coverage ratio is the key — a chord that explains 100% of your notes ranks
-above one that only explains 67%.
+So if you only played two notes that could be a power chord (E5), it'll show that — but it'll also show every other chord those two notes could belong to.
 
 ---
 
 ## Note reference — standard tuning
+
+In case you want to know where every note sits on the neck:
 
 ```
   String 6 (High E):  E   F   F#  G   G#  A   A#  B   C
@@ -137,31 +128,26 @@ above one that only explains 67%.
 
 ---
 
-## Chord diagram legend
-
-```
-  ╭───────────╮
-  │ X  ○      │   X = mute this string
-  ├───────────┤   ○ = play open (unfretted)
-  │    ●   ●  │   ● = press here
-  ├───────────┤
-  │    ●   ●  │   A number to the left (e.g. 5fr)
-  ├───────────┤   means the box starts at that fret,
-  │  ●        │   not at the nut.
-  ├───────────┤
-  │           │   A thick rounded bar across strings
-  ╰───────────╯   = barre chord.
-```
-
----
-
 ## Files
 
 ```
   guitar helper/
-  ├── guitar-helper.html    ← entire app, one file
+  ├── guitar-helper.html    ← the entire app, one single file
+  ├── screenshots/          ← images used in this readme
   └── README.md             ← this file
 ```
+
+---
+
+## More screenshots
+
+Gibson SG style with manual tuning open:
+
+![Gibson SG with tuning panel](screenshots/GibsonSG-tuning-example.png)
+
+Flying V style — A Hard Day's Night chord:
+
+![Flying V with chord](screenshots/FlyingV-harddaysnight.png)
 
 ---
 
@@ -174,6 +160,6 @@ Built for personal use on a Yamaha Eterna EF-31 classical acoustic guitar.
 
 ---
 
-```
-  ♩  ♪  ♫  ♬   strum it   ♬  ♫  ♪  ♩
-```
+**AI != music**
+
+<sub><em>I believe AI is a powerful tool that can do great (and bad) things. However, I must state that I am firmly against incorporating AI with music. It goes completely against the art form — any and all music creation that involves AI in the process (other than help setting up gear, techniques, recording/mixing software, etc.) is NOT what music is inherently existing for. I state that to dismiss any belief that I use AI as inspiration for any music I create. That is a solid and never-changing opinion I will hold forever.</em></sub>
